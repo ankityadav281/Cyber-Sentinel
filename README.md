@@ -25,7 +25,7 @@ Cyber Sentinel/
 - **Threat Intelligence Integration**: Live threat feed synchronization (Feodo Tracker botnet C2 IOCs, FIRST.org EPSS scores, CISA KEV catalog) with offline static fallbacks.
 - **Incident Lifecycle & Immutable Timeline**: NIST/SANS-aligned incident triage workflow with SHA-256 hash-chained timeline events and forensic notes.
 - **Static PE Malware Analysis & Quarantine**: In-memory PE header parser, Shannon entropy inspection, magic-byte/archive validation, and `0o600` non-executable quarantine storage.
-- **Advisory AI Security Copilot**: Google Gemini (`gemini-2.0-flash`) ReAct investigation workflow with offline deterministic fallback, indirect prompt-injection delimiters, secret scrubbing, and human-in-the-loop approval for response actions (`/api/response-actions`).
+- **Advisory AI Security Copilot**: Google Gemini (`gemini-flash-lite-latest` / `gemini-3.5-flash-lite` failover cascade) ReAct investigation workflow with offline deterministic fallback, indirect prompt-injection delimiters, secret scrubbing, and human-in-the-loop approval for response actions (`/api/response-actions`).
 - **Dual Persistence Mode**: PostgreSQL relational schema & checksum-verified migrations (`backend/src/data/migrations/`) with automatic offline persistent JSON fallback (`backend/src/data/`).
 
 ---
