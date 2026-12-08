@@ -77,7 +77,8 @@ export default function Layout({ children, theme, onToggleTheme }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [sidebarOpen, setSidebarOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 900 : true));
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 900 : false));
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showCmdPalette, setShowCmdPalette] = useState(false);
   const [cmdSearch, setCmdSearch] = useState('');
@@ -131,6 +132,16 @@ export default function Layout({ children, theme, onToggleTheme }) {
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const onResize = () => {
+      const mobile = window.innerWidth < 900;
+      setIsMobile(mobile);
+      if (!mobile) setMobileMenuOpen(false);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   // Global Keyboard shortcuts (Cmd/Ctrl+K for command palette, Escape to close)
   useEffect(() => {
@@ -234,13 +245,14 @@ export default function Layout({ children, theme, onToggleTheme }) {
             type="button"
             className="web-sidebar-toggle-btn"
             onClick={() => {
-              if (window.innerWidth < 900) {
+              if (isMobile) {
                 setMobileMenuOpen((v) => !v);
               } else {
                 setSidebarOpen((v) => !v);
               }
             }}
             aria-label="Toggle navigation sidebar"
+            aria-expanded={isMobile ? mobileMenuOpen : sidebarOpen}
             title="Toggle Sidebar"
           >
             <MenuIcon size={18} />
@@ -406,6 +418,13 @@ export default function Layout({ children, theme, onToggleTheme }) {
       )}
 
       <div className="web-workspace-body">
+        {isMobile && mobileMenuOpen && (
+          <div
+            className="web-sidebar-backdrop"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+        )}
         <aside className={`web-sidebar ${sidebarOpen ? '' : 'web-sidebar-collapsed'} ${mobileMenuOpen ? 'mobile-open' : ''}`}>
           <nav className="web-sidebar-nav" aria-label="Primary SOC Navigation">
             {visibleNavGroups.map((group) => (
