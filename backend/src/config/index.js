@@ -71,7 +71,7 @@ function parseCorsOrigins(rawOrigins, isProd) {
 
   const origins = rawOrigins
     .split(',')
-    .map(o => o.trim())
+    .map(o => o.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   for (const origin of origins) {

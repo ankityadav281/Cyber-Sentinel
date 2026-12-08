@@ -4,6 +4,12 @@ import { useAuth } from '../context/AuthContext';
 import { AuthShell } from '../components/AuthShell';
 import { PasscodeChecklist, evaluatePasscode } from '../components/PasscodeChecklist';
 import {
+  GMAIL_EMAIL_PATTERN,
+  GMAIL_EMAIL_TITLE,
+  GMAIL_EMAIL_ERROR,
+  isGmailAddress,
+} from '../utils/emailValidation';
+import {
   Button,
   AlertTriangleIcon,
   CheckCircleIcon,
@@ -50,6 +56,9 @@ export default function ResetPassword() {
     e.preventDefault();
     setError('');
 
+    if (method === 'phone' && !isGmailAddress(email)) {
+      return setError(GMAIL_EMAIL_ERROR);
+    }
     if (newPassword !== confirmPassword) {
       return setError('Passcodes do not match. Verify and re-enter.');
     }
@@ -116,7 +125,9 @@ export default function ResetPassword() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="operator@sentinel.defense"
+                    placeholder="operator@gmail.com"
+                    pattern={GMAIL_EMAIL_PATTERN}
+                    title={GMAIL_EMAIL_TITLE}
                     required
                   />
                 </div>

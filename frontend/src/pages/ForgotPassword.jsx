@@ -3,6 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { AuthShell } from '../components/AuthShell';
 import {
+  GMAIL_EMAIL_PATTERN,
+  GMAIL_EMAIL_TITLE,
+  GMAIL_EMAIL_ERROR,
+  isGmailAddress,
+} from '../utils/emailValidation';
+import {
   Button,
   Tabs,
   AlertTriangleIcon,
@@ -53,6 +59,9 @@ export default function ForgotPassword() {
     e.preventDefault();
     setError('');
     setStatusMsg('');
+    if (method === 'email' && !isGmailAddress(email)) {
+      return setError(GMAIL_EMAIL_ERROR);
+    }
     setLoading(true);
     try {
       const payload = method === 'email'
@@ -170,7 +179,9 @@ export default function ForgotPassword() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="operator@sentinel.defense"
+                placeholder="operator@gmail.com"
+                pattern={GMAIL_EMAIL_PATTERN}
+                title={GMAIL_EMAIL_TITLE}
                 required
               />
             </div>

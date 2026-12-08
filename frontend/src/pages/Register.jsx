@@ -4,6 +4,12 @@ import { useAuth } from '../context/AuthContext';
 import { AuthShell } from '../components/AuthShell';
 import { PasscodeChecklist, evaluatePasscode } from '../components/PasscodeChecklist';
 import {
+  GMAIL_EMAIL_PATTERN,
+  GMAIL_EMAIL_TITLE,
+  GMAIL_EMAIL_ERROR,
+  isGmailAddress,
+} from '../utils/emailValidation';
+import {
   Button,
   AlertTriangleIcon,
   UserIcon,
@@ -169,6 +175,9 @@ export default function Register() {
     if (!name.trim()) {
       return setError('Full name is required.');
     }
+    if (!isGmailAddress(email)) {
+      return setError(GMAIL_EMAIL_ERROR);
+    }
     if (phoneNumber.trim() && !/^\d{4,15}$/.test(phoneNumber.trim())) {
       return setError('Enter a valid phone number (digits only, 4–15 digits).');
     }
@@ -227,7 +236,9 @@ export default function Register() {
         </div>
 
         <div className="cs-auth-field">
-          <label htmlFor="reg-email" className="cs-auth-field-label">Official Email</label>
+          <label htmlFor="reg-email" className="cs-auth-field-label">
+            Official Email <span style={{ color: 'var(--cs-text-muted)', fontWeight: 400 }}>(@gmail.com required)</span>
+          </label>
           <div className="cs-auth-input-box">
             <MailIcon size={16} />
             <input
@@ -236,7 +247,9 @@ export default function Register() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="alex.mercer@sentinel.defense"
+              placeholder="alex.mercer@gmail.com"
+              pattern={GMAIL_EMAIL_PATTERN}
+              title={GMAIL_EMAIL_TITLE}
               required
             />
           </div>

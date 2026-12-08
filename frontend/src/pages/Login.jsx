@@ -3,6 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { AuthShell } from '../components/AuthShell';
 import {
+  GMAIL_EMAIL_PATTERN,
+  GMAIL_EMAIL_TITLE,
+  GMAIL_EMAIL_ERROR,
+  isGmailAddress,
+} from '../utils/emailValidation';
+import {
   Button,
   AlertTriangleIcon,
   MailIcon,
@@ -37,6 +43,9 @@ export default function Login() {
   async function handleAuthenticate(e) {
     if (e) e.preventDefault();
     setError('');
+    if (!isGmailAddress(email)) {
+      return setError(GMAIL_EMAIL_ERROR);
+    }
     setLoading(true);
     try {
       const res = await login(email.trim(), password);
@@ -174,7 +183,9 @@ export default function Login() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="operator@sentinel.defense"
+                placeholder="operator@gmail.com"
+                pattern={GMAIL_EMAIL_PATTERN}
+                title={GMAIL_EMAIL_TITLE}
                 required
               />
             </div>
