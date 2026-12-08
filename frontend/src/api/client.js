@@ -4,6 +4,9 @@ const normalizeOrigin = (raw) => {
   const trimmed = String(raw || '').trim().replace(/\/+$/, '');
   if (!trimmed) return '';
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (!trimmed.includes('.') && !/^localhost(:\d+)?$/i.test(trimmed)) {
+    return `https://${trimmed}.onrender.com`;
+  }
   const proto = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(trimmed) ? 'http://' : 'https://';
   return `${proto}${trimmed}`;
 };
