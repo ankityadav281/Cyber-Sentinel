@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+backups/
+benchmark_results.json
+src/data/users.json
+src/data/refresh_tokens.json
+src/data/security_state.json
+src/data/quarantine/*
+!src/data/quarantine/.gitkeep
