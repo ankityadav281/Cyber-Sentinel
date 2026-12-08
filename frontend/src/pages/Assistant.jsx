@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import client from '../api/client';
+import client, { getSocketUrl } from '../api/client';
 import { useRealTime } from '../context/RealTimeContext';
 import { io as socketIO } from 'socket.io-client';
 
@@ -335,10 +335,7 @@ I'm your **agentic SOC AI** with **18 live tools** — I can read real-time data
   // ── Socket.IO for streaming agent steps ─────────────────────────────────────
   useEffect(() => {
     try {
-      const serverUrl = import.meta.env.VITE_SOCKET_URL ||
-        (import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL !== '/api'
-          ? import.meta.env.VITE_API_URL.replace(/\/api$/, '')
-          : (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5000'));
+      const serverUrl = getSocketUrl();
       const socket = socketIO(serverUrl, {
         auth: (cb) => cb({ token: localStorage.getItem('cs_token') }),
         transports: ['polling', 'websocket'],

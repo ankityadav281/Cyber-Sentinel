@@ -13,7 +13,8 @@ Cyber Sentinel/
 ├── backend/       # Express REST API, Socket.IO real-time engine, SIEM/EDR services, repositories, and test suites
 ├── frontend/      # React 18 + Vite 5 single-page SOC dashboard (Light & Dark themes)
 ├── docs/          # Technical architecture, security specifications, audit reports, and OpenAPI schema
-└── README.md      # Project overview and local setup guide
+├── render.yaml    # Render Blueprint (Node API, Vite Static Site, PostgreSQL)
+└── README.md      # Project overview and setup guide
 ```
 
 ---
@@ -72,6 +73,13 @@ Open `http://localhost:5173` in your browser. Register a new account via `/regis
 ```bash
 npm --prefix frontend run build
 ```
+
+### Deploy on Render (Blueprint)
+
+Use [render.yaml](render.yaml) via **Render Dashboard → New + → Blueprint**:
+- Provisions `cyber-sentinel-backend` (Node Web Service), `cyber-sentinel-frontend` (Vite Static Site with SPA `/* -> /index.html` rewrite), and `cyber-sentinel-db` (PostgreSQL).
+- Prompts for `GEMINI_API_KEY` (`sync: false`) and auto-generates `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, and `DEVICE_SECRET`.
+- If Render appends a suffix to your Static Site hostname (different from `https://cyber-sentinel-frontend.onrender.com`), update `FRONTEND_URL` and `CORS_ORIGIN` on `cyber-sentinel-backend` to match the live Static Site URL.
 
 ---
 

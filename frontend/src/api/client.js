@@ -1,12 +1,43 @@
 import axios from 'axios';
 
-const getBaseUrl = () => {
-  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
+const normalizeOrigin = (raw) => {
+  const trimmed = String(raw || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const proto = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(trimmed) ? 'http://' : 'https://';
+  return `${proto}${trimmed}`;
+};
+
+export const getApiBaseUrl = () => {
+  if (import.meta.env.VITE_API_URL) {
+    const val = String(import.meta.env.VITE_API_URL).trim();
+    if (val === '/api') return val;
+    return normalizeOrigin(val);
+  }
+  if (import.meta.env.VITE_BACKEND_HOST) {
+    return `${normalizeOrigin(import.meta.env.VITE_BACKEND_HOST)}/api`;
+  }
   return '/api';
 };
 
+export const getSocketUrl = () => {
+  if (import.meta.env.VITE_SOCKET_URL) {
+    return normalizeOrigin(import.meta.env.VITE_SOCKET_URL);
+  }
+  if (import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL !== '/api') {
+    return normalizeOrigin(import.meta.env.VITE_API_URL).replace(/\/api$/i, '');
+  }
+  if (import.meta.env.VITE_BACKEND_HOST) {
+    return normalizeOrigin(import.meta.env.VITE_BACKEND_HOST);
+  }
+  if (typeof window !== 'undefined' && window.location.origin) {
+    return window.location.origin;
+  }
+  return 'http://localhost:5000';
+};
+
 const client = axios.create({
-  baseURL: getBaseUrl(),
+  baseURL: getApiBaseUrl(),
   timeout: 30000,
 });
 

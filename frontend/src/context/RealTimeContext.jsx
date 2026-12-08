@@ -7,24 +7,9 @@ import { createContext, useContext, useEffect, useRef, useState, useCallback } f
 import axios from 'axios';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
-
-const getApiBaseUrl = () => {
-  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
-  return '/api';
-};
+import { getApiBaseUrl, getSocketUrl } from '../api/client';
 
 const RealTimeContext = createContext(null);
-
-const getSocketUrl = () => {
-  if (import.meta.env.VITE_SOCKET_URL) return import.meta.env.VITE_SOCKET_URL;
-  if (import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL !== '/api') {
-    return import.meta.env.VITE_API_URL.replace(/\/api$/, '');
-  }
-  if (typeof window !== 'undefined' && window.location.origin) {
-    return window.location.origin;
-  }
-  return 'http://localhost:5000';
-};
 
 const SOCKET_URL = getSocketUrl();
 const MAX_FEED_EVENTS = 60; // Rolling window of last 60 attacks
