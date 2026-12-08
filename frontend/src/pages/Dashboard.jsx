@@ -417,6 +417,7 @@ export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedAttack, setSelectedAttack] = useState(null);
   const [simulating, setSimulating] = useState(false);
+  const [selectedScenario, setSelectedScenario] = useState('');
   const [copiedIp, setCopiedIp] = useState('');
   const [viewMode, setViewMode] = useState('radar');
   const [isFeedPaused, setIsFeedPaused] = useState(false);
@@ -470,23 +471,33 @@ export default function Dashboard() {
 
   const handleSimulateWave = () => {
     setSimulating(true);
-    simulateAttackWave();
-    notify('Simulation threat wave dispatched to detection pipeline', 'warning');
-    setTimeout(() => setSimulating(false), 1800);
+    simulateAttackWave(selectedScenario ? { scenario: selectedScenario } : undefined);
+    notify(
+      selectedScenario
+        ? `Dispatched ${selectedScenario.replace(/_/g, ' ')} simulation wave`
+        : 'Simulation threat wave dispatched to detection pipeline',
+      'warning'
+    );
+    setTimeout(() => setSimulating(false), 700);
   };
 
   const handleHostAudit = () => {
     setSimulating(true);
     auditHostSockets?.();
     notify('Auditing active host TCP/UDP sockets...', 'info');
-    setTimeout(() => setSimulating(false), 1800);
+    setTimeout(() => setSimulating(false), 700);
   };
 
   const handleSimulateScenario = (scenario, label) => {
+    setSelectedScenario(scenario);
+    if (!scenario) {
+      notify('Simulation scenario cleared', 'info');
+      return;
+    }
     setSimulating(true);
     simulateAttackWave({ scenario });
     notify(`Simulation active: ${label}`, 'warning');
-    setTimeout(() => setSimulating(false), 1800);
+    setTimeout(() => setSimulating(false), 700);
   };
 
   const togglePauseFeed = () => {
@@ -758,30 +769,34 @@ export default function Dashboard() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Badge tone="warning">Simulation</Badge>
+          <Badge tone={selectedScenario ? 'danger' : 'warning'}>
+            {selectedScenario ? 'Scenario Active' : 'Simulation'}
+          </Badge>
           <Button size="sm" variant="secondary" icon={RadarIcon} onClick={handleSimulateWave} disabled={simulating}>
-            {simulating ? 'Simulating...' : 'Simulate Wave'}
+            {simulating ? 'Dispatching...' : selectedScenario ? 'Re-run Scenario' : 'Simulate Wave'}
           </Button>
           <select
             className="cs-select"
             style={{ padding: '5px 10px', fontSize: 12, fontWeight: 600 }}
-            defaultValue=""
-            disabled={simulating}
+            value={selectedScenario}
             aria-label="Run attack simulation scenario"
             onChange={(e) => {
-              if (e.target.value) {
-                const label = e.target.options[e.target.selectedIndex].text;
-                handleSimulateScenario(e.target.value, label);
-                e.target.value = '';
-              }
+              const val = e.target.value;
+              const label = e.target.options[e.target.selectedIndex].text;
+              handleSimulateScenario(val, label);
             }}
           >
-            <option value="" disabled>Scenario...</option>
+            <option value="">{selectedScenario ? 'Clear Scenario (Off)' : 'Scenario...'}</option>
             <option value="COBALT_STRIKE">Cobalt Strike C2 Beacon (T1071.001)</option>
             <option value="BRUTE_FORCE">SSH Brute Force Spray (T1110.001)</option>
             <option value="SQL_INJECTION">SQL Injection Exploit (T1190)</option>
             <option value="RANSOMWARE">Ransomware Shadow Deletion (T1486)</option>
           </select>
+          {selectedScenario && (
+            <Button size="sm" variant="secondary" onClick={() => handleSimulateScenario('', '')}>
+              Stop
+            </Button>
+          )}
           <Button size="sm" variant="ghost" icon={RefreshIcon} onClick={() => setConfirmReset(true)}>
             Reset Logs
           </Button>
@@ -1234,6 +1249,7 @@ export default function Dashboard() {
         onClose={() => setConfirmReset(false)}
         onConfirm={() => {
           resetThreats?.();
+          setSelectedScenario('');
           setConfirmReset(false);
           notify('Local telemetry feed reset cleanly', 'success');
         }}
